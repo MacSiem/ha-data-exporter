@@ -261,7 +261,12 @@ function createExportDialog(options) {
   function dataChanged() {
     if (!alive || (!ready && !pending)) return;
     dataStale = true;
-    if (ready) nodes.message.textContent = ` ${L.stale}`;
+    // Keep a Copy / Show as text result visible: on a busy home, state updates
+    // arrive every few milliseconds and would otherwise replace it at once.
+    if (ready) {
+      const kept = [L.copied, L.copyFailed, L.textShown].find(notice => nodes.message.textContent.trim().startsWith(notice));
+      nodes.message.textContent = kept ? ` ${kept} ${L.stale}` : ` ${L.stale}`;
+    }
   }
   function validContext(original) {
     const current = readContext();

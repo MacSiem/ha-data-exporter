@@ -1,3 +1,13 @@
+## 4.4.1 (2026-12-04)
+
+- **CSV safety:** a cell that starts with a formula character (`=`, `+`, `-`, `@`)
+  after invisible or zero-width characters (for example U+200B or a byte-order
+  mark) is now also prefixed with `'`, so a spreadsheet treats it as text.
+- Live updates now refresh the entity list at most once every 10 seconds, as
+  intended; before, a second update could refresh it immediately.
+- **Phones:** entity names and states in the entity list wrap between words
+  instead of splitting a word across lines. Entity IDs still wrap anywhere.
+
 ## 4.4.0 (2026-12-04)
 
 - **Home Assistant app:** where Save cannot download the file (iPhone, iPad

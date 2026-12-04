@@ -1,4 +1,4 @@
-/* HA Tools split — ha-data-exporter v4.4.0 (2026-12-04) — single-tool standalone repo */
+/* HA Tools split — ha-data-exporter v4.4.1 (2026-12-04) — single-tool standalone repo */
 (function() {
 'use strict';
 
@@ -2081,7 +2081,7 @@ class HADataExporter extends HTMLElement {
           this._renderScheduled = false;
           this._updateEntities();
           this._lastRenderTime = Date.now();
-        }, 5000 - (now - (this._lastRenderTime || 0)));
+        }, Math.max(0, 10000 - (now - (this._lastRenderTime || 0))));
       }
       return;
     }
@@ -3880,7 +3880,7 @@ canvas {
     const metaHeaders = Object.keys(metadata);
     const cell = value => {
       const text = value === null || value === undefined ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value);
-      const unsafe = typeof value !== 'number' && /^[\s\u0000-\u001f]*[=+\-@]/.test(text);
+      const unsafe = typeof value !== 'number' && /^[\s\u0000-\u001f\u007f-\u009f­͏؜᠎​-‏‪-‮⁠-⁯﻿]*[=+\-@]/.test(text);
       const safe = unsafe ? "'" + text : text;
       return unsafe || /[,"\r\n\t]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe;
     };
@@ -3904,7 +3904,7 @@ canvas {
     const headers = rows.length ? Object.keys(rows[0]) : [];
     const cell = value => {
       const str = value == null ? '' : typeof value === 'object' ? JSON.stringify(value) : String(value);
-      const unsafe = typeof value !== 'number' && /^[\s\u0000-\u001f]*[=+\-@]/.test(str);
+      const unsafe = typeof value !== 'number' && /^[\s\u0000-\u001f\u007f-\u009f­͏؜᠎​-‏‪-‮⁠-⁯﻿]*[=+\-@]/.test(str);
       const safe = unsafe ? "'" + str : str;
       return unsafe || /[,"\r\n\t]/.test(safe) ? '"' + safe.replace(/"/g,'""') + '"' : safe;
     };
@@ -3989,7 +3989,7 @@ canvas {
         #entityBody > tr:not(.attr-row) td {display:block;border:0;padding:4px;min-width:0;white-space:normal;overflow-wrap:anywhere;}
         #entityBody .checkbox-cell,#entityBody .expand-cell {width:44px;min-width:44px;padding:0;overflow:visible;}
         #entityBody .checkbox-cell {grid-column:1;grid-row:1 / 4;align-self:center;} #entityBody .expand-cell {grid-column:3;grid-row:1 / 4;align-self:center;}
-        #entityBody .entity-name {grid-column:2;grid-row:1;font-weight:600;} #entityBody .entity-id {grid-column:2;grid-row:2;font-size:12px;} #entityBody .state-val {grid-column:2;grid-row:3;}
+        #entityBody .entity-name {grid-column:2;grid-row:1;font-weight:600;} #entityBody .entity-name,#entityBody .state-val {word-break:normal;overflow-wrap:break-word;} #entityBody .entity-id {grid-column:2;grid-row:2;font-size:12px;} #entityBody .state-val {grid-column:2;grid-row:3;}
         #entityBody > tr:not(.attr-row) td:nth-child(6),#entityBody > tr:not(.attr-row) td:nth-child(7) {display:none;}
         .attr-row,.attr-row td {display:block;} .pagination {flex-wrap:wrap;} .record-fields {grid-template-columns:1fr;}
       }`;
@@ -4291,7 +4291,7 @@ canvas {
       const str = val === null || val === undefined ? '' : String(val);
       // Entity states and attributes can contain spreadsheet formulas. Keep
       // actual numbers numeric while forcing untrusted formula-like text inert.
-      const unsafe = typeof val === 'string' && /^[\s\u0000-\u001f]*[=+\-@]/.test(str);
+      const unsafe = typeof val === 'string' && /^[\s\u0000-\u001f\u007f-\u009f­͏؜᠎​-‏‪-‮⁠-⁯﻿]*[=+\-@]/.test(str);
       const safe = unsafe ? "'" + str : str;
       return unsafe || /[,"\r\n\t]/.test(safe)
         ? '"' + safe.replace(/"/g, '""') + '"'
@@ -4449,7 +4449,7 @@ canvas {
 if (!customElements.get('ha-data-exporter')) { customElements.define('ha-data-exporter', HADataExporter); }
 
 console.info(
-  '%c  HA-DATA-EXPORTER  %c v4.4.0 ',
+  '%c  HA-DATA-EXPORTER  %c v4.4.1 ',
   'background: #1976d2; color: #fff; font-weight: bold; padding: 2px 6px; border-radius: 4px 0 0 4px;',
   'background: #e3f2fd; color: #1976d2; font-weight: bold; padding: 2px 6px; border-radius: 0 4px 4px 0;'
 );

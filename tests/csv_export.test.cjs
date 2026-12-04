@@ -111,3 +111,16 @@ test('CSV keeps attributes whose names collide with metadata or other attribute 
     dom.window.close();
   }
 });
+
+test('CSV export neutralizes formulas hidden behind invisible characters', () => {
+  const { card, dom } = exporter();
+  try {
+    for (const prefix of ['​', '﻿', '⁠', '­', '‮', '\u0085']) {
+      const csv = card._toCSV([{ entity_id: 'sensor.x', friendly_name: prefix + '=1+1', state: 'on', domain: 'sensor', last_changed: 'now', attributes: {} }]);
+      const cell = csv.split('\n')[1].split(',')[1];
+      assert.equal(cell, `"'${prefix}=1+1"`, `prefix U+${prefix.codePointAt(0).toString(16)}`);
+    }
+  } finally {
+    dom.window.close();
+  }
+});

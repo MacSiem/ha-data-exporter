@@ -10,30 +10,36 @@
   "images": [
     {
       "image": "docs/screenshots/export-panel-4.3-native.png",
-      "sha256": "50cffee079fd8b9c139dbc1cc9f35a3d19dc465b05ca82fc8ce4feb453536b5d",
+      "sha256": "7181909c2c680dfc3cd586a9a0f633a3f49923e9899ae2be62e10629a2594a30",
       "source_head": "937c6ba2fabbea61bebd0d9a5117fa1a0236829e",
       "viewport_css": {
         "width": 1440,
         "height": 900
-      }
+      },
+      "capture_sha256": "50cffee079fd8b9c139dbc1cc9f35a3d19dc465b05ca82fc8ce4feb453536b5d",
+      "postprocess": "Palette-quantized for README weight with pngquant 3.0.3 (--quality=70-95 --speed 1 --strip) on 2026-12-04; pixels otherwise unchanged."
     },
     {
       "image": "docs/screenshots/export-mobile-4.3-native.png",
-      "sha256": "a88597df00a6300ddfd3f827871b6dccc661030edd9ddc7025d4486c4ff0c099",
+      "sha256": "ab2e4caf5b24b4aa9ff449a8958657de7bb9ec663016d56105650571b5b485a0",
       "source_head": "937c6ba2fabbea61bebd0d9a5117fa1a0236829e",
       "viewport_css": {
         "width": 390,
         "height": 900
-      }
+      },
+      "capture_sha256": "a88597df00a6300ddfd3f827871b6dccc661030edd9ddc7025d4486c4ff0c099",
+      "postprocess": "Palette-quantized for README weight with pngquant 3.0.3 (--quality=70-95 --speed 1 --strip) on 2026-12-04; pixels otherwise unchanged."
     },
     {
       "image": "docs/screenshots/export-review-4.3-native.png",
-      "sha256": "2beca882916a95844ce629105c4d0a237345869f65d662eaf5c37da633fa0f9c",
+      "sha256": "f1b236386f3cbd04f5aedd2eb5c066165d34b0a8d63277ea5b2b76fa9d85259e",
       "source_head": "698e2bef49e1de5a7cfa165e67bcbb91691c1f6a",
       "viewport_css": {
         "width": 1440,
         "height": 900
-      }
+      },
+      "capture_sha256": "2beca882916a95844ce629105c4d0a237345869f65d662eaf5c37da633fa0f9c",
+      "postprocess": "Palette-quantized for README weight with pngquant 3.0.3 (--quality=70-95 --speed 1 --strip) on 2026-12-04; pixels otherwise unchanged."
     }
   ]
 }

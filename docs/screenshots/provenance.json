@@ -7,8 +7,14 @@
   "files": {
     "docs/screenshots/card-main-light.png": "fbac26958f538ebec0d932606d659d8be068d1d32b7798ec1a2ad101056f17c6",
     "docs/screenshots/card-main-dark.png": "8738f3ebddcb927233e8e8445f6ffc16b8ec9a9c3d3c8a3e2a93523b5399ae15",
-    "docs/screenshots/snapshot-comparison.png": "ae71abe2adda452871e343c98ac2898df5874cd4988613cebc2f70420839158c"
+    "docs/screenshots/snapshot-comparison.png": "fcf2be65dcd918c406068e829ab11df56d0a12a5cec44f35be9391fb684e48cd"
   },
   "scope": "README documentation screenshots, not actual HA/HACS proof",
-  "clip_API_attempts": "rejected because cropped capture reflowed content; full-page capture retained, fixed pixel crop verified visually"
+  "clip_API_attempts": "rejected because cropped capture reflowed content; full-page capture retained, fixed pixel crop verified visually",
+  "postprocess": {
+    "docs/screenshots/snapshot-comparison.png": {
+      "capture_sha256": "ae71abe2adda452871e343c98ac2898df5874cd4988613cebc2f70420839158c",
+      "note": "Palette-quantized for README weight with pngquant 3.0.3 (--quality=70-95 --speed 1 --strip) on 2026-12-04; pixels otherwise unchanged."
+    }
+  }
 }

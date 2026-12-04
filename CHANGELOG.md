@@ -1,3 +1,26 @@
+## 4.4.0 (candidate)
+
+- **Home Assistant app:** where Save cannot download the file (iPhone, iPad
+  and Mac app error `NSURLErrorDomain -999`), the review window now offers
+  **Copy to clipboard** and **Show as text**. Both give you exactly the content
+  you reviewed, without creating a file. Inside the app, the window explains
+  this; the README describes it too.
+- **Area and Device columns:** tick `area_name`, `area_id`, `device_name` or
+  `device_id` in **Columns and format** to export them. You no longer need
+  "Include reviewed private fields" for these columns. Entity IDs and names
+  still need that switch, and unsafe labels such as addresses stay empty.
+  When none of these columns is ticked, the file no longer contains them as
+  empty columns.
+- **Phones:** the **Preview and save** bar with the selection counts stays at
+  the bottom of the screen on narrow cards, so you can press it without
+  scrolling past the whole list. Lists now show 15 rows per page by default
+  (`page_size` still changes this).
+- **History:** the 24-hour history of an expanded row now uses Home
+  Assistant's own connection, so it keeps loading after the page has been open
+  for a long time. The card no longer reads your access token.
+- **README:** lighter images (about 165 KB instead of 1.1 MB) without the
+  outdated 4.2/4.3 reference screenshots.
+
 ## 4.3.2 (2026-11-02)
 
 - Keep a reviewed export ready while its live sensor values and timestamps

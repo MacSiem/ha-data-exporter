@@ -83,7 +83,7 @@ setTimeout(()=>{
   fs.writeFileSync(path.join(dir,'phone.html'),inner);
   fs.writeFileSync(path.join(dir,'host.html'),`<!doctype html><meta charset="utf-8"><style>body{margin:0}iframe{border:0;width:390px;height:844px;display:block}</style>
 <pre id="result"></pre><script>addEventListener('message',event=>{document.getElementById('result').textContent=event.data;});</script><iframe src="phone.html"></iframe>`);
-  const out=execFileSync(chrome(),['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--allow-file-access-from-files',`--user-data-dir=${path.join(dir,'profile')}`,'--window-size=600,1000','--hide-scrollbars','--virtual-time-budget=5000','--dump-dom','file://'+path.join(dir,'host.html')],{encoding:'utf8',timeout:60000,stdio:['ignore','pipe','ignore']});
+  const out=execFileSync(chrome(),[...(process.platform==='linux'?['--no-sandbox']:[]),'--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--allow-file-access-from-files',`--user-data-dir=${path.join(dir,'profile')}`,'--window-size=600,1000','--hide-scrollbars','--virtual-time-budget=5000','--dump-dom','file://'+path.join(dir,'host.html')],{encoding:'utf8',timeout:60000,stdio:['ignore','pipe','ignore']});
   const match=out.match(/<pre id="result">([^<]*)<\/pre>/);
   assert.ok(match&&match[1],'harness produced a measurement');
   const result=JSON.parse(match[1].replace(/&quot;/g,'"').replace(/&amp;/g,'&'));

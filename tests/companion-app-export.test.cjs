@@ -116,6 +116,20 @@ test('Copy re-checks access and choices like Save and never hands over stale or 
  }finally{f.close();}
 });
 
+test('a state update after Copy or Show as text keeps the result visible next to the newer-data notice',async()=>{
+ const f=fixture();try{
+  await f.open();
+  const update=value=>{f.states['sensor.alpha']={...f.states['sensor.alpha'],state:value,last_changed:'2026-12-04T10:0'+value.length+':0'+value.at(-1)+'Z'};f.card.hass={...f.hass,states:{...f.states}};};
+  f.node('copy').click();await tick();
+  update('22.0');await tick();update('22.5');await tick();
+  assert.match(f.node('message').textContent,/Copied the exact preview/,'the copy confirmation survives live updates');
+  assert.match(f.node('message').textContent,/Home Assistant has newer data/);
+  assert.equal(f.node('message').textContent.match(/newer data/g).length,1,'the notice is not repeated');
+  f.node('show-text').click();await tick();update('23.0');await tick();
+  assert.match(f.node('message').textContent,/shown below as selectable text.*newer data/);
+ }finally{f.close();}
+});
+
 test('ordinary browsers show no app hint',async()=>{
  const f=fixture();try{await f.open();assert.equal(f.node('app-hint'),null);}finally{f.close();}
 });

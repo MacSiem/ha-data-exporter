@@ -1,4 +1,4 @@
-## 4.4.0 (candidate)
+## 4.4.0 (2026-12-04)
 
 - **Home Assistant app:** where Save cannot download the file (iPhone, iPad
   and Mac app error `NSURLErrorDomain -999`), the review window now offers

@@ -660,6 +660,10 @@ const DATA_EXPORT_POLICY = Object.freeze({
     ...DATA_NUMERIC_ATTRIBUTES.map(key => `attributes.${key}`), ...DATA_BOOLEAN_ATTRIBUTES.map(key => `attributes.${key}`), ...Object.keys(DATA_ATTRIBUTE_ENUMS).map(key => `attributes.${key}`)],
   neverInclude: ['tokens', 'users', 'addresses', 'raw_config']
 });
+// Area and device metadata are ordinary export columns, off by default. A user
+// who ticks one gets its reviewed IDs/names without the private-fields switch,
+// which still governs entity IDs and names. Unsafe labels remain null.
+const DATA_OPT_IN_COLUMNS = Object.freeze(['device_id', 'device_name', 'area_id', 'area_name']);
 
 
 // Component-local XSS protection: never reads from or publishes a global helper.
@@ -3785,6 +3789,8 @@ canvas {
     }
     const entities = mode === 'selected' ? this._getSelectedEntities() : this._getFilteredEntities();
     const metadata = this._registryMetadata;
+    const chosen = new Set(this._exportColumns || []);
+    const metadataColumn = key => includePrivate || chosen.has(key);
     const rows = entities.map((e, i) => {
       const entry = metadata?.entities.get(e.entity_id);
       const device = metadata?.devices.get(entry?.device_id);
@@ -3794,10 +3800,10 @@ canvas {
         entity_id: identity(e.entity_id, i), friendly_name: includePrivate ? this._safeExportText(e.name) : null,
         state: this._credentialEntity(e.entity_id, e.name) ? null : this._safeExportState(e.state, e.domain), domain: /^[a-z_]{1,32}$/.test(e.domain) ? e.domain : null,
         last_changed: this._safeExportTimestamp(e.last_changed),
-        device_id: includePrivate ? this._safeExportText(entry?.device_id, true) : null,
-        device_name: includePrivate ? this._safeExportText(device?.name_by_user || device?.name) : null,
-        area_id: includePrivate ? this._safeExportText(areaId, true) : null,
-        area_name: includePrivate ? this._safeExportText(area?.name) : null
+        device_id: metadataColumn('device_id') ? this._safeExportText(entry?.device_id, true) : null,
+        device_name: metadataColumn('device_name') ? this._safeExportText(device?.name_by_user || device?.name) : null,
+        area_id: metadataColumn('area_id') ? this._safeExportText(areaId, true) : null,
+        area_name: metadataColumn('area_name') ? this._safeExportText(area?.name) : null
       };
       if (this._includeAttrsInExport) row.attributes = this._credentialEntity(e.entity_id, e.name) ? {} : this._safeExportAttributes(e.attributes);
       return row;
@@ -3805,7 +3811,13 @@ canvas {
     // Projection keeps every user's selected column and its order. Disallowed
     // attributes have null cells, never arbitrary raw data, including collisions.
     const allowed = new Set(DATA_EXPORT_POLICY.allowlistedFields);
-    return this._exportColumns === null ? rows : rows.map(row => Object.fromEntries(this._exportColumns.map((key, i) => [allowed.has(key) ? key : `excluded-column-${i + 1}`,
+    // Default columns: area/device columns appear only with private fields on.
+    if (this._exportColumns === null) return includePrivate ? rows : rows.map(row => {
+      const copy = { ...row };
+      for (const key of DATA_OPT_IN_COLUMNS) delete copy[key];
+      return copy;
+    });
+    return rows.map(row => Object.fromEntries(this._exportColumns.map((key, i) => [allowed.has(key) ? key : `excluded-column-${i + 1}`,
       !allowed.has(key) ? null : key.startsWith('attributes.') ? row.attributes?.[key.slice(11)] ?? null : row[key] ?? null
     ])));
   }
@@ -3820,6 +3832,7 @@ canvas {
       : (PL ? 'wszystkie w aktualnych filtrach' : 'all within current filters');
     const included = [PL ? 'Anonimowe identyfikatory wierszy, domeny, znane stany liczbowe i enum, znaczniki czasu ISO; wybrane kolumny i kolejność.' : 'Anonymous row IDs, domains, reviewed numeric/enum states and ISO timestamps; selected columns and order.',
       draft.includePrivate ? (PL ? 'Sprawdzone identyfikatory i etykiety encji, obszarów i urządzeń; tylko dostępne metadane.' : 'Reviewed entity, area and device IDs/labels; available metadata only.')
+        : mode !== 'diff' && DATA_OPT_IN_COLUMNS.some(key => this._exportColumns?.includes(key)) ? (PL ? 'Wybrane kolumny obszaru i urządzenia: sprawdzone identyfikatory i nazwy z dostępnych metadanych. Identyfikatory i nazwy encji pominięte; identyfikatory row-1, row-2…' : 'Chosen area and device columns: reviewed IDs and names from available metadata. Entity IDs and names omitted; row-1, row-2… identifiers.')
         : (PL ? 'Pola identyfikujące encje, etykiety, obszary i urządzenia pominięte; identyfikatory row-1, row-2…' : 'Entity IDs, labels, areas and devices omitted; row-1, row-2… identifiers.'),
       this._includeAttrsInExport && mode !== 'diff' ? (PL ? 'Tylko sprawdzone atrybuty liczbowe, boolean, jednostki i klasy urządzeń.' : 'Only reviewed numeric, boolean, unit and device class attributes.') : (PL ? 'Bez atrybutów.' : 'No attributes.')];
     const excluded = [PL ? 'Tokeny, użytkownicy, adresy (URL, e-mail, IP, MAC i pocztowe), surowa konfiguracja — zawsze pominięte.' : 'Tokens, users, addresses (URL, email, IP, MAC and postal), raw configuration — always excluded.',
@@ -4109,7 +4122,7 @@ canvas {
 
   _refreshColumnSummary() {
     const summary=this.shadowRoot.getElementById('columnSummaryText');if(!summary)return;
-    const L=this._lang==='pl',count=(this._exportColumns??this._availableColumns()).length,format=this.shadowRoot.getElementById('formatSelect')?.value?.toUpperCase()||'CSV';
+    const L=this._lang==='pl',count=(this._exportColumns??this._defaultColumns()).length,format=this.shadowRoot.getElementById('formatSelect')?.value?.toUpperCase()||'CSV';
     const columns=this._countLabel(count,L?{one:'kolumna',few:'kolumny',many:'kolumn',other:'kolumn'}:{one:'column',other:'columns'});
     summary.textContent=`${columns} · ${format} · ${L?'Prywatne: wył.':'Private fields: off'}`;
     this.shadowRoot.getElementById('columnSummaryChange').textContent=L?'Zmień':'Change';
@@ -4168,6 +4181,10 @@ canvas {
     return ['entity_id','friendly_name','state','domain','last_changed','device_id','device_name','area_id','area_name', ...Array.from(keys).sort()];
   }
 
+  _defaultColumns() {
+    return this._availableColumns().filter(key => !DATA_OPT_IN_COLUMNS.includes(key));
+  }
+
   _exportScopeEntities() {
     const selected = this.shadowRoot?.getElementById('previewMode')?.value !== 'all' ? this._getSelectedEntities() : [];
     return selected.length ? selected : this._getFilteredEntities();
@@ -4179,12 +4196,12 @@ canvas {
     const L=this._lang==='pl';
     this._refreshColumnSummary();
     const available=this._availableColumns();
-    const selected=this._exportColumns ?? available;
+    const selected=this._exportColumns ?? this._defaultColumns();
     container.dataset.available=JSON.stringify(available);
     container.replaceChildren();
     for(const key of [...selected,...available.filter(key=>!selected.includes(key))]) {
       const label=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=selected.includes(key);check.setAttribute('aria-label',key);
-      check.addEventListener('change',()=>{const current=this._exportColumns ?? [...available];this._exportColumns=check.checked?[...current,key]:current.filter(k=>k!==key);this._refreshColumnControls();Array.from(container.querySelectorAll('input')).find(node => node.getAttribute('aria-label') === key)?.focus();});
+      check.addEventListener('change',()=>{const current=this._exportColumns ?? this._defaultColumns();this._exportColumns=check.checked?[...current,key]:current.filter(k=>k!==key);if(check.checked&&DATA_OPT_IN_COLUMNS.includes(key)&&this._registryStatus==='idle')this._ensureRegistryMetadata();this._refreshColumnControls();Array.from(container.querySelectorAll('input')).find(node => node.getAttribute('aria-label') === key)?.focus();});
       label.append(check,document.createTextNode(key));container.append(label);
       if(selected.includes(key)) for(const [offset,text] of [[-1,L?'W górę':'Move up'],[1,L?'W dół':'Move down']]) {
         const button=document.createElement('button');button.type='button';button.className='btn btn-secondary btn-sm';button.textContent=text;button.dataset.columnMove=String(offset);button.dataset.columnKey=key;button.setAttribute('aria-label',`${text}: ${key}`);button.disabled=selected.indexOf(key)+offset<0||selected.indexOf(key)+offset>=selected.length;

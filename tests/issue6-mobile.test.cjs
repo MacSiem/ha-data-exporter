@@ -119,9 +119,9 @@ test('issue #6: the column summary and picker describe the export scope, not eve
  const f=fixture();try{
   const summary=()=>f.root.getElementById('columnSummaryText').textContent;
   f.root.querySelector('input[data-entity="sensor.a"]').click();
-  assert.match(summary(),/^11 columns/,'9 base columns plus temperature and unit of sensor.a');
+  assert.match(summary(),/^7 columns/,'5 default columns plus temperature and unit of sensor.a; area/device columns are opt-in');
   f.change('previewMode','all');
-  assert.match(summary(),/^12 columns/,'all within filters adds humidity; free text and noise never count');
+  assert.match(summary(),/^8 columns/,'all within filters adds humidity; free text and noise never count');
   const columns=f.root.getElementById('exportColumns');columns.open=true;columns.dispatchEvent(new f.dom.window.Event('toggle'));
   const labels=[...f.root.querySelectorAll('#columnControls input')].map(node=>node.getAttribute('aria-label'));
   assert.equal(labels.some(label=>/noise_|message|description|location|note/.test(label)),false);

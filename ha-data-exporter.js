@@ -2216,7 +2216,7 @@ class HADataExporter extends HTMLElement {
       default_format: config.default_format || 'csv',
       show_attributes: config.show_attributes !== false,
       show_select_all: config.show_select_all !== false,
-      page_size: config.page_size || 50,
+      page_size: config.page_size || 15,
       domains: config.domains || null,
       ...config
     };
@@ -4015,6 +4015,7 @@ canvas {
       .entity-id {font-family:ui-monospace,monospace;font-size:12px;}
       @container data-card (max-width:499px) {
         .mobile-sort {display:flex;} .entity-table thead {display:none;}
+        #exportBar {position:sticky;bottom:0;z-index:2;margin-bottom:0;padding:8px 10px;background:var(--hat-card,var(--_hat-card,var(--card-background-color,#fff)));box-shadow:0 -6px 16px rgba(0,0,0,.18);}
         #entityBody .entity-id {overflow-wrap:normal;word-break:normal;overflow:auto;max-width:100%;}
         .workspace-tabs .btn {font-size:14px;padding:8px;}
       }
@@ -4469,7 +4470,7 @@ class HaDataExporterEditor extends HTMLElement {
       <p class="sentence"><label><input id="cf_show_attributes" type="checkbox"> ${L?'Dołączaj atrybuty do eksportu':'Include attributes in exports'}</label></p>
       <p class="sentence"><label>${L?'Klucz lokalnych snapshotów':'Local snapshot storage key'} <input id="cf_storage_key" type="text"></label></p>
       <p id="editorError" role="alert"></p>`;
-    const values={default_tab:this._config.default_tab??this._config.tabs?.[0]??'export',title:this._config.title??'Data Exporter',domains:Array.isArray(this._config.domains)?this._config.domains.join(', '):'',default_format:this._config.default_format??'csv',page_size:this._config.page_size??50,storage_key:this._config.storage_key??''};
+    const values={default_tab:this._config.default_tab??this._config.tabs?.[0]??'export',title:this._config.title??'Data Exporter',domains:Array.isArray(this._config.domains)?this._config.domains.join(', '):'',default_format:this._config.default_format??'csv',page_size:this._config.page_size??15,storage_key:this._config.storage_key??''};
     for(const [key,value] of Object.entries(values))root.getElementById('cf_'+key).value=String(value);
     root.getElementById('cf_show_attributes').checked=this._config.show_attributes!==false;
     const enabledTabs = this._config.tabs || ['export','records'];

@@ -35,7 +35,8 @@ no extra integration:
 
 The **Export** tab follows three steps: choose entities, open **Columns and
 format** when needed, then use the single **Preview and save** action at the
-bottom. Its scope selector chooses selected entities (including those hidden by
+bottom. On narrow cards such as phones, this action bar and its selection counts
+stay pinned to the bottom of the screen while you scroll the list. Its scope selector chooses selected entities (including those hidden by
 filters) or all entities within the current filters, across every page. Counts
 show both scopes before you open the review dialog.
 
@@ -180,6 +181,7 @@ type: custom:ha-data-exporter
 title: Data Exporter
 default_format: csv        # csv | json | yaml
 default_tab: export        # export | records; must be included in tabs
+page_size: 15              # rows per page, 1–1000 (default 15)
 tabs: [export, records]    # at least one; controls presentation, not permissions
 show_help: true
 show_support: true         # optional link, administrators only

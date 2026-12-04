@@ -70,6 +70,21 @@ On narrow cards, **Sort by** replaces the table header. Help starts collapsed,
 and dismissing it is remembered for the current Home Assistant user in this
 browser. The visual editor can select the initial tab, available tabs and help.
 
+### Saving in the Home Assistant app
+
+In the Home Assistant app on iPhone, iPad or Mac, **Save** can fail with the
+error `NSURLErrorDomain -999` instead of downloading the file; a web browser
+saves normally. Inside the app the review dialog says so and offers two
+alternatives that use exactly the reviewed preview:
+
+- **Copy to clipboard** copies the file content. Paste it into Notes, Files,
+  a text editor or a spreadsheet and save it there.
+- **Show as text** shows the content as selected text when the app does not
+  allow copying. Use the system Copy command.
+
+Neither creates a file or repeats the review. To get a file directly, open your
+Home Assistant address in Safari or another browser and use **Save** there.
+
 ### Add to your dashboard
 
 Administrators can choose **Add to my dashboard**, an existing dashboard, view,
@@ -215,9 +230,9 @@ in the dashboard, while other users can change the export and snapshot controls.
 - Native review dialog before every export, with editable filename, format,
   Included/Excluded lists and exact file preview. A download handoff remains
   unconfirmed when the browser cannot confirm the filesystem result. The file
-  link stays valid for one minute. The reported iOS cancellation error
-  `NSURLErrorDomain -999` remains under investigation; this does not confirm
-  a successful save on iOS.
+  link stays valid for one minute. In the Home Assistant app, where Save can
+  fail with `NSURLErrorDomain -999`, **Copy to clipboard** and **Show as text**
+  provide the same reviewed content without a download.
 - Optional periodic snapshots (30s–1h interval, 20–200 kept) for a
   browser-local state comparisons, independent of HA's recorder. Select two
   snapshots and export changed states with their observed timestamps.

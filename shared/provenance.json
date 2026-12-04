@@ -2,9 +2,9 @@
   "schema": 1,
   "sources": {
     "ha-tools-export.js": {
-      "sha256": "065895a4718a0112341e03ccc05ffa65dc250efbb8044cee79ca0a4305104d03",
+      "sha256": "27a97326c92daef88281e288c526bcb4b8a4297b56d1d1333a2a1a2eba1b73bb",
       "supplied_from": "ha-config-auditor/shared/ha-tools-export.js@5a74b10b0beafc820c21e2f28597527006c7ec70",
-      "local_extension": "Issue #6: actionable PL/EN context-change guidance names Home Assistant and the Refresh preview button; state machine and privacy controls unchanged. Native dialog shadow-root Save uses inherited computed HA primary colors; theme refresh preserves reviewed bytes and consent."
+      "local_extension": "Issue #6: actionable PL/EN context-change guidance names Home Assistant and the Refresh preview button; state machine and privacy controls unchanged. Native dialog shadow-root Save uses inherited computed HA primary colors; theme refresh preserves reviewed bytes and consent. 4.3.2 dataChanged() stale notice now also recorded in this canonical copy. 4.4.0: optional embeddedApp() hint and Copy to clipboard / Show as text over the same frozen reviewed bytes with Save's context, draft and preview checks; they create no file and leave the single Save handoff unchanged."
     },
     "ha-tools-ui.js": {
       "sha256": "1d302b1c3fc0386daff93844c4237f114e4bb6e4c3624e19d354826368cfd659",

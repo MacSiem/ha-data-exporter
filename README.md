@@ -131,23 +131,7 @@ readable. Help starts collapsed. Language and colors follow the HA profile.*
 fields start off. These captures do not demonstrate a downloaded file.
 [Capture details](docs/screenshots/native-v53-provenance.json).*
 
-### Earlier 4.3 workflow reference
-
-![Earlier 4.3 export workflow](docs/screenshots/export-flow-4.3-native.png)
-
-*Earlier 4.3 candidate, Polish dark theme. It illustrates selected entities outside
-the current filter; its appearance predates the current theme and mobile updates.
-[Earlier capture details](docs/screenshots/native-4.3-provenance.json).*
-
-### Earlier 4.2 comparison reference
-
-| Light | Dark |
-|---|---|
-| ![Data Exporter, light theme](docs/screenshots/card-main-light.png) | ![Data Exporter, dark theme](docs/screenshots/card-main-dark.png) |
-
-*Version 4.2.0 with synthetic demonstration data: domain/search and area/device filters,
-sortable rows, reviewed export controls and browser-local snapshots. Dark mode follows
-your Home Assistant theme. These screenshots contain no live household data.*
+### Snapshot comparison
 
 ![Browser-local snapshot comparison](docs/screenshots/snapshot-comparison.png)
 

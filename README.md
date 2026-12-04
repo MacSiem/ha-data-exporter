@@ -22,9 +22,11 @@ no extra integration:
    your own Home Assistant instance (`/api/history/period`).
 3. **Export on your terms.** Choose selected entities or the current filtered
    scope, choose columns and their order, and review the exact JSON, CSV or YAML.
-   Edit the filename before explicitly saving. Private fields start off for
-   every export; opt in only when you need reviewed entity/device/area IDs and
-   labels. An entity's own area takes precedence over its device's area.
+   Edit the filename before explicitly saving. **Area** and **Device** are
+   ordinary columns: tick `area_name`, `area_id`, `device_name` or `device_id`
+   in **Columns and format**. Entity IDs and names stay private: opt in for
+   each export only when you need them. An entity's own area takes precedence
+   over its device's area.
 4. **Optional local snapshots.** Capture states manually or at a chosen
    interval, then compare two saved snapshots. Changes and timestamps belong
    to this browser; they are not a reconstruction of Recorder history.
@@ -247,8 +249,9 @@ No. Add the card and it lists every entity in your Home Assistant instance by it
 
 **Does this send my data anywhere?**
 No third-party or cloud calls. Area/device filters load registries from your
-own Home Assistant only when requested. Exporting reviewed private metadata
-can read those registries; unavailable or refused metadata stays explicit.
+own Home Assistant only when requested. Ticking an area/device column or
+exporting reviewed private metadata can read those registries; unavailable or
+refused metadata stays explicit.
 Expanding an entity row loads its 24h history from your own Home Assistant REST
 API (`/api/history/period`). Files are prepared in your browser and are never
 uploaded. The review dialog starts with names and IDs excluded. Tokens, users,
@@ -303,9 +306,10 @@ MIT — see [LICENSE](LICENSE).
 
 ## Privacy and data
 
-Exports contain only reviewed fields. Names and entity/device/area identifiers
-require explicit consent for each export; credentials, users, addresses and raw
-configuration remain excluded. Review the exact file preview before saving.
+Exports contain only reviewed fields. Entity names and IDs require explicit
+consent for each export. Area and device columns appear only when you tick them
+(or turn on private fields); unsafe labels such as addresses or URLs stay empty.
+Credentials, users, addresses and raw configuration remain excluded. Review the exact file preview before saving.
 Keep exports private and use synthetic records when reporting a bug.
 
 This browser plugin has no server-side feature policy, services or entities of

@@ -26,6 +26,10 @@
  * only. Return {outcome:'initiated'|'saved'|'unknown'}; 'saved' requires actual
  * adapter confirmation, never infer disk persistence from an anchor click.
  * Optional clock(): monotonic milliseconds; setTimer(fn,ms), clearTimer(handle).
+ * Optional embeddedApp(): true inside a native app web view whose downloads may
+ * fail; shows a hint. Optional writeClipboard(text): Promise<boolean>. Copy and
+ * Show as text hand over only the frozen reviewed bytes after the same context,
+ * draft and preview checks as Save; they do not consume the Save intent.
  *
  * Returned API: open({opener}), cancel(), contextChanged(), destroy(). Every open
  * resets private consent. contextChanged() discards bytes/consent immediately;
@@ -36,7 +40,8 @@
 export function createExportDialog(options) {
   const { root, getContext, getLanguage, createUiV3, buildPayload, performDownload,
     clock = () => globalThis.performance.now(), setTimer = (fn, ms) => globalThis.setTimeout(fn, ms),
-    clearTimer = id => globalThis.clearTimeout(id), defaultFormat, defaultFilename } = options || {};
+    clearTimer = id => globalThis.clearTimeout(id), defaultFormat, defaultFilename,
+    embeddedApp = () => false, writeClipboard = null } = options || {};
   const allowedFormats = ['json', 'csv', 'txt', 'yaml'];
   const excludedCategories = ['tokens', 'users', 'addresses', 'raw_config'];
   const strings = value => Array.isArray(value) && value.length > 0 && value.every(v => typeof v === 'string' && v.trim());
@@ -55,8 +60,8 @@ export function createExportDialog(options) {
   const doc = root.ownerDocument;
   const mime = { json: 'application/json;charset=utf-8', csv: 'text/csv;charset=utf-8', txt: 'text/plain;charset=utf-8', yaml: 'application/yaml;charset=utf-8' };
   const copy = {
-    en: { title: 'Export', filename: 'Filename', format: 'Format', private: 'Include reviewed private fields (this export only)', included: 'Included in the file', excluded: 'Excluded from the file', source: 'Source and limits', preview: 'Exact file content', save: 'Save', refresh: 'Refresh preview', cancel: 'Cancel', busy: 'Building preview… Save waits for confirmed bytes.', changed: 'Choices changed. Refresh preview before Save.', context: 'The selected data or your Home Assistant access changed. Choose Refresh preview to review the current data before saving.', unavailable: 'Source unavailable or unconfirmed. Reconnect or confirm the source, then refresh.', invalidFormat: 'Choose an allowed format: JSON, CSV, TXT or YAML as offered.', invalidName: 'Use a basename of 1–128 characters: no paths, control characters, reserved names or leading/trailing spaces.', extension: 'Filename must end with the selected extension. Edit the filename, then refresh.', timeout: 'Preview exceeded 10 seconds. Check the source and explicitly refresh.', buildError: 'Could not build a confirmed preview. Check the source and refresh.', unconfirmed: 'Bytes or source metadata are unconfirmed. Confirm the source and refresh.', noData: 'No confirmed file content. Select available data and refresh.', saving: 'Handing off the confirmed preview… Wait for the adapter result.', initiated: 'Download initiated. Saving to the filesystem is not confirmed. Refresh only for a new export intent.', saved: 'Save confirmed by the download adapter.', unknown: 'Download result unconfirmed. Check the previous attempt before explicitly refreshing for a new export intent.' },
-    pl: { title: 'Eksport', filename: 'Nazwa pliku', format: 'Format', private: 'Dołącz sprawdzone pola prywatne (tylko ten eksport)', included: 'W pliku jest', excluded: 'W pliku nie ma', source: 'Źródło i ograniczenia', preview: 'Dokładna zawartość pliku', save: 'Zapisz', refresh: 'Odśwież podgląd', cancel: 'Anuluj', busy: 'Przygotowywanie podglądu… Zapis wymaga potwierdzonej zawartości.', changed: 'Wybór zmieniony. Odśwież podgląd przed zapisem.', context: 'Wybrane dane lub Twój dostęp do Home Assistant zmieniły się. Wybierz Odśwież podgląd, sprawdź aktualne dane i zapisz plik.', unavailable: 'Źródło niedostępne lub niepotwierdzone. Połącz lub potwierdź źródło i odśwież.', invalidFormat: 'Wybierz dostępny format: JSON, CSV, TXT lub YAML z listy.', invalidName: 'Użyj nazwy pliku o długości 1–128 znaków: bez ścieżek, znaków sterujących, nazw zastrzeżonych i skrajnych spacji.', extension: 'Nazwa pliku musi mieć rozszerzenie wybranego formatu. Popraw nazwę i odśwież.', timeout: 'Podgląd przekroczył 10 sekund. Sprawdź źródło i jawnie odśwież.', buildError: 'Nie udało się przygotować potwierdzonego podglądu. Sprawdź źródło i odśwież.', unconfirmed: 'Zawartość lub opis źródła niepotwierdzony. Potwierdź źródło i odśwież.', noData: 'Brak potwierdzonej zawartości pliku. Wybierz dostępne dane i odśwież.', saving: 'Przekazywanie potwierdzonego podglądu… Poczekaj na wynik zapisu.', initiated: 'Pobieranie rozpoczęte. Zapis na dysku nie jest potwierdzony. Odśwież tylko dla nowej próby eksportu.', saved: 'Adapter pobierania potwierdził zapis.', unknown: 'Wynik pobierania niepotwierdzony. Sprawdź poprzednią próbę przed jawnym odświeżeniem dla nowego eksportu.' },
+    en: { title: 'Export', filename: 'Filename', format: 'Format', private: 'Include reviewed private fields (this export only)', included: 'Included in the file', excluded: 'Excluded from the file', source: 'Source and limits', preview: 'Exact file content', save: 'Save', refresh: 'Refresh preview', cancel: 'Cancel', busy: 'Building preview… Save waits for confirmed bytes.', stale: 'Home Assistant has newer data. Save keeps the exact preview shown here; choose Refresh preview to use the newer values.', changed: 'Choices changed. Refresh preview before Save.', context: 'The selected data or your Home Assistant access changed. Choose Refresh preview to review the current data before saving.', unavailable: 'Source unavailable or unconfirmed. Reconnect or confirm the source, then refresh.', invalidFormat: 'Choose an allowed format: JSON, CSV, TXT or YAML as offered.', invalidName: 'Use a basename of 1–128 characters: no paths, control characters, reserved names or leading/trailing spaces.', extension: 'Filename must end with the selected extension. Edit the filename, then refresh.', timeout: 'Preview exceeded 10 seconds. Check the source and explicitly refresh.', buildError: 'Could not build a confirmed preview. Check the source and refresh.', unconfirmed: 'Bytes or source metadata are unconfirmed. Confirm the source and refresh.', noData: 'No confirmed file content. Select available data and refresh.', saving: 'Handing off the confirmed preview… Wait for the adapter result.', initiated: 'Download initiated. Saving to the filesystem is not confirmed. Refresh only for a new export intent.', saved: 'Save confirmed by the download adapter.', unknown: 'Download result unconfirmed. Check the previous attempt before explicitly refreshing for a new export intent.', copy: 'Copy to clipboard', showText: 'Show as text', copied: 'Copied the exact preview to the clipboard.', copyFailed: 'Copying is not available here. The text below is selected: copy it with your device’s Copy command.', textShown: 'The exact preview is shown below as selectable text.', textLabel: 'Exact file content as text', appHint: 'In the Home Assistant app, Save may not download the file. Use Copy to clipboard or Show as text, or open Home Assistant in a web browser to save it.' },
+    pl: { title: 'Eksport', filename: 'Nazwa pliku', format: 'Format', private: 'Dołącz sprawdzone pola prywatne (tylko ten eksport)', included: 'W pliku jest', excluded: 'W pliku nie ma', source: 'Źródło i ograniczenia', preview: 'Dokładna zawartość pliku', save: 'Zapisz', refresh: 'Odśwież podgląd', cancel: 'Anuluj', busy: 'Przygotowywanie podglądu… Zapis wymaga potwierdzonej zawartości.', stale: 'Home Assistant ma nowsze dane. Zapisz zachowuje dokładnie widoczny podgląd; wybierz Odśwież podgląd, aby użyć nowszych wartości.', changed: 'Wybór zmieniony. Odśwież podgląd przed zapisem.', context: 'Wybrane dane lub Twój dostęp do Home Assistant zmieniły się. Wybierz Odśwież podgląd, sprawdź aktualne dane i zapisz plik.', unavailable: 'Źródło niedostępne lub niepotwierdzone. Połącz lub potwierdź źródło i odśwież.', invalidFormat: 'Wybierz dostępny format: JSON, CSV, TXT lub YAML z listy.', invalidName: 'Użyj nazwy pliku o długości 1–128 znaków: bez ścieżek, znaków sterujących, nazw zastrzeżonych i skrajnych spacji.', extension: 'Nazwa pliku musi mieć rozszerzenie wybranego formatu. Popraw nazwę i odśwież.', timeout: 'Podgląd przekroczył 10 sekund. Sprawdź źródło i jawnie odśwież.', buildError: 'Nie udało się przygotować potwierdzonego podglądu. Sprawdź źródło i odśwież.', unconfirmed: 'Zawartość lub opis źródła niepotwierdzony. Potwierdź źródło i odśwież.', noData: 'Brak potwierdzonej zawartości pliku. Wybierz dostępne dane i odśwież.', saving: 'Przekazywanie potwierdzonego podglądu… Poczekaj na wynik zapisu.', initiated: 'Pobieranie rozpoczęte. Zapis na dysku nie jest potwierdzony. Odśwież tylko dla nowej próby eksportu.', saved: 'Adapter pobierania potwierdził zapis.', unknown: 'Wynik pobierania niepotwierdzony. Sprawdź poprzednią próbę przed jawnym odświeżeniem dla nowego eksportu.', copy: 'Kopiuj do schowka', showText: 'Pokaż jako tekst', copied: 'Skopiowano dokładny podgląd do schowka.', copyFailed: 'Kopiowanie jest tu niedostępne. Tekst poniżej jest zaznaczony: skopiuj go poleceniem Kopiuj na urządzeniu.', textShown: 'Dokładny podgląd jest poniżej jako tekst do zaznaczenia.', textLabel: 'Dokładna zawartość pliku jako tekst', appHint: 'W aplikacji Home Assistant przycisk Zapisz może nie pobrać pliku. Użyj Kopiuj do schowka albo Pokaż jako tekst lub otwórz Home Assistant w przeglądarce, aby zapisać plik.' },
   };
   const css = `
 [data-ha-tools-export] { min-width:0;max-width:100%;color:var(--primary-text-color,#1e293b);font:inherit; }
@@ -91,11 +96,16 @@ export function createExportDialog(options) {
 [data-ha-tools-export] button:disabled { cursor:default;opacity:.6; }
 [data-ha-tools-export] .ht-export-actions { display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;flex:none;padding:12px 24px;border-top:1px solid var(--divider-color,#e2e8f0);background:var(--card-background-color,#fff); }
 [data-ha-tools-export] pre { max-width:100%;min-width:0;max-height:260px;overflow:auto;white-space:pre;margin:0;padding:12px;border:1px solid var(--divider-color,#cbd5e1);border-radius:8px;background:var(--ht-export-field-bg,#f8fafc); }
+[data-ha-tools-export] textarea { display:block;width:100%;min-height:160px;max-height:260px;margin:8px 0 0;padding:12px;font:inherit;font-family:ui-monospace,monospace;color:inherit;border:1px solid var(--divider-color,#cbd5e1);border-radius:8px;background:var(--ht-export-field-bg,#f8fafc);resize:vertical; }
+[data-ha-tools-export] [hidden] { display:none!important; }
+[data-ha-tools-export] .ht-export-tools { display:flex;flex-wrap:wrap;gap:8px;margin-top:8px; }
+[data-ha-tools-export] .ht-export-tools button { border-color:var(--divider-color,#cbd5e1); }
+[data-ha-tools-export] [data-export=app-hint] { margin:0 0 12px;padding:10px 12px;border-radius:8px;background:var(--ht-export-field-bg,#f8fafc);border:1px solid var(--divider-color,#cbd5e1); }
 :host(.bento-dark) { --ht-export-field-bg:#0f172a;--ht-export-included-bg:#103827;--ht-export-included-text:#bbf7d0;--ht-export-excluded-bg:#43212a;--ht-export-excluded-text:#fda4af;--ht-export-accent:#7dd3fc;--ht-export-save-text:#0f172a; }
 @media (max-width:399px) { [data-ha-tools-export] .ht-export-body { padding:16px; } [data-ha-tools-export] .ht-export-actions { padding:12px 16px;gap:6px; } }
 @media (max-width:319px) { [data-ha-tools-export] dialog { width:calc(100vw - 16px); } [data-ha-tools-export] .ht-export-actions button { flex:1 1 auto; } }
 `;  let container, nodes, L, ui, opener, alive = false, destroyed = false, serial = 0;
-  let pending = null, handoff = null, ready = null, observed = null;
+  let pending = null, handoff = null, ready = null, observed = null, dataStale = false;
   const listeners = [];
   const on = (target, event, handler, capture = false) => {
     target.addEventListener(event, handler, capture);
@@ -130,6 +140,7 @@ export function createExportDialog(options) {
     nodes.status.append(icon, doc.createTextNode(` ${result.label}`));
     nodes.message.textContent = ` ${L[message]}`;
     nodes.save.disabled = !ready || !!pending || !!handoff;
+    nodes.copy.disabled = nodes['show-text'].disabled = nodes.save.disabled;
     nodes.refresh.disabled = !!pending || !!handoff;
   }
   function stop(job) {
@@ -138,9 +149,10 @@ export function createExportDialog(options) {
     job.timer = null; job.controller.abort();
   }
   function discard(resetPrivate = false) {
-    serial++; stop(pending); pending = null; ready = null;
+    serial++; stop(pending); pending = null; ready = null; dataStale = false;
     if (alive) {
       nodes.preview.textContent = ''; nodes.included.replaceChildren(); nodes.excluded.replaceChildren(); nodes['source-limit'].textContent = '';
+      nodes.text.value = ''; nodes.text.hidden = true;
       if (resetPrivate) nodes.private.checked = false;
     }
   }
@@ -151,6 +163,11 @@ export function createExportDialog(options) {
     // callback and retain the prohibition on a second write until it settles.
     if (handoff) handoff.controller.abort();
     status(root.isConnected && available(observed) ? 'unconfirmed' : 'no_data', 'context');
+  }
+  function dataChanged() {
+    if (!alive || (!ready && !pending)) return;
+    dataStale = true;
+    if (ready) nodes.message.textContent = ` ${L.stale}`;
   }
   function validContext(original) {
     const current = readContext();
@@ -200,7 +217,7 @@ export function createExportDialog(options) {
       nodes.preview.textContent = ready.serialized;
       fillList(nodes.included, [...included]); fillList(nodes.excluded, [...excluded]);
       nodes['source-limit'].textContent = sourceLimit;
-      pending = null; status(resultState, 'changed'); nodes.message.textContent = '';
+      pending = null; status(resultState, 'changed'); nodes.message.textContent = dataStale ? ` ${L.stale}` : '';
     } catch {
       if (!alive || pending !== job || job.id !== serial) return;
       if (clock() - job.started >= 10000) { timeout(); return; }
@@ -231,14 +248,55 @@ export function createExportDialog(options) {
         handoff = null;
         if (alive) {
           for (const key of ['filename', 'format', 'private']) nodes[key].disabled = false;
-          nodes.refresh.disabled = false; nodes.save.disabled = true;
+          nodes.refresh.disabled = false; nodes.save.disabled = nodes.copy.disabled = nodes['show-text'].disabled = true;
           if (job.id !== serial) status('unconfirmed', 'unknown');
         }
       }
     }
   }
+  // Copy and Show as text repeat Save's checks and hand over only the frozen
+  // reviewed bytes. They create no file, so they leave the Save intent intact.
+  function reviewedBytes() {
+    if (!alive || !ready || pending || handoff) return null;
+    if (!validContext(ready.context)) return null;
+    const value = draft(), error = validation(value);
+    if (error || !sameDraft(value, ready.draft) || nodes.preview.textContent !== ready.serialized) {
+      discard(); status(error ? 'error' : 'unconfirmed', error || 'changed'); return null;
+    }
+    return ready;
+  }
+  function revealText(snapshot) {
+    nodes.text.value = snapshot.serialized; nodes.text.hidden = false;
+    nodes.text.focus(); nodes.text.select();
+  }
+  function showText() {
+    const snapshot = reviewedBytes();
+    if (!snapshot) return;
+    revealText(snapshot); nodes.message.textContent = ` ${L.textShown}`;
+  }
+  async function copyPreview() {
+    const snapshot = reviewedBytes();
+    if (!snapshot) return;
+    let copied = false;
+    if (typeof writeClipboard === 'function') {
+      try { copied = await writeClipboard(snapshot.serialized) === true; } catch { copied = false; }
+    } else {
+      const clipboard = globalThis.navigator?.clipboard;
+      if (globalThis.isSecureContext !== false && typeof clipboard?.writeText === 'function') {
+        try { await clipboard.writeText(snapshot.serialized); copied = true; } catch { copied = false; }
+      } else {
+        // App web views on plain HTTP lack the async Clipboard API: copy the
+        // selected text synchronously, within the same user gesture.
+        revealText(snapshot);
+        try { copied = typeof doc.execCommand === 'function' && doc.execCommand('copy') === true; } catch { copied = false; }
+      }
+    }
+    if (!alive || ready !== snapshot) return;
+    if (!copied) revealText(snapshot);
+    nodes.message.textContent = ` ${copied ? L.copied : L.copyFailed}`;
+  }
   function focusable() {
-    return Array.from(nodes.dialog.querySelectorAll('input,select,button,[tabindex="0"]')).filter(el => !el.disabled);
+    return Array.from(nodes.dialog.querySelectorAll('input,select,textarea,button,[tabindex="0"]')).filter(el => !el.disabled && !el.hidden);
   }
   function keydown(event) {
     if (!alive) return;
@@ -284,6 +342,9 @@ export function createExportDialog(options) {
     // Locally unique IDs, no random or global counters/persistent state.
     const prefix = `ht-export-${String(clock()).replace(/\W/g, '')}`;
     title.id = prefix + '-title'; dialog.setAttribute('aria-labelledby', title.id);
+    let inApp = false;
+    try { inApp = embeddedApp() === true; } catch { inApp = false; }
+    if (inApp) make('p', 'app-hint', body, L.appHint);
     const fields = make('div', null, body); fields.className = 'ht-export-fields';
     const filenameLabel = make('label', null, fields); make('span', null, filenameLabel, L.filename);
     const filename = make('input', 'filename', filenameLabel); filename.type = 'text'; filename.value = defaultFilename; filename.autocomplete = 'off';
@@ -301,11 +362,15 @@ export function createExportDialog(options) {
     make('h3', null, body, L.source); make('p', 'source-limit', body);
     const previewHeading = make('h3', null, body, L.preview); previewHeading.id = prefix + '-preview';
     const preview = make('pre', 'preview', body); preview.tabIndex = 0; preview.setAttribute('aria-labelledby', previewHeading.id);
+    const tools = make('div', null, body); tools.className = 'ht-export-tools';
+    for (const [key, text] of [['copy', L.copy], ['show-text', L.showText]]) { const button = make('button', key, tools, text); button.type = 'button'; button.disabled = true; }
+    const textArea = make('textarea', 'text', body); textArea.readOnly = true; textArea.hidden = true; textArea.spellcheck = false; textArea.setAttribute('aria-label', L.textLabel);
     const actions = make('div', null, dialog); actions.className = 'ht-export-actions';
     for (const key of ['refresh', 'save', 'cancel']) { const button = make('button', key, actions, L[key]); button.type = 'button'; }
     root.append(container); alive = true; observed = readContext();
     for (const [key, event] of [['filename', 'input'], ['format', 'change'], ['private', 'change']]) on(nodes[key], event, changeDraft);
     on(nodes.refresh, 'click', refresh); on(nodes.save, 'click', save); on(nodes.cancel, 'click', cancel);
+    on(nodes.copy, 'click', copyPreview); on(nodes['show-text'], 'click', showText);
     on(dialog, 'keydown', keydown);
     on(dialog, 'cancel', event => { event.preventDefault(); cancel(); });
     on(dialog, 'close', () => { if (alive && nodes?.dialog === dialog) cancel(); });
@@ -328,5 +393,5 @@ export function createExportDialog(options) {
     if (container) container.classList.toggle('bento-dark', !!root.host?.classList.contains('bento-dark'));
   }
   function destroy() { cancel(); destroyed = true; }
-  return Object.freeze({ open, cancel, contextChanged, updateTheme, destroy });
+  return Object.freeze({ open, cancel, contextChanged, dataChanged, updateTheme, destroy });
 }

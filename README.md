@@ -19,7 +19,8 @@ no extra integration:
    (Entity ID / Name / State / Domain / Attribute count).
 2. **Attribute drill-down + 24h history.** Expanding a row shows its full
    attribute set and, on demand, its last 24h of state changes fetched from
-   your own Home Assistant instance (`/api/history/period`).
+   your own Home Assistant instance over the dashboard's existing connection
+   (`history/history_during_period`), so it keeps working without a reload.
 3. **Export on your terms.** Choose selected entities or the current filtered
    scope, choose columns and their order, and review the exact JSON, CSV or YAML.
    Edit the filename before explicitly saving. **Area** and **Device** are
@@ -254,8 +255,9 @@ No third-party or cloud calls. Area/device filters load registries from your
 own Home Assistant only when requested. Ticking an area/device column or
 exporting reviewed private metadata can read those registries; unavailable or
 refused metadata stays explicit.
-Expanding an entity row loads its 24h history from your own Home Assistant REST
-API (`/api/history/period`). Files are prepared in your browser and are never
+Expanding an entity row loads its 24h history from your own Home Assistant over
+the dashboard's WebSocket connection (`history/history_during_period`); the card
+reads no access token. Files are prepared in your browser and are never
 uploaded. The review dialog starts with names and IDs excluded. Tokens, users,
 addresses, raw configuration and arbitrary text states/attributes stay excluded
 in every mode, including private opt-in. Numeric values, reviewed enums, units

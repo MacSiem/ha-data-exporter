@@ -4366,27 +4366,25 @@ canvas {
     container.innerHTML = '<span class="history-loading">' + this._t.loadingHistory + '</span>';
 
     try {
-      const end = new Date().toISOString();
-      const start = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-      const url = '/api/history/period/' + start + '?filter_entity_id=' + entityId + '&end_time=' + end + '&minimal_response&no_attributes';
-      // Get auth token - try multiple paths
-      let token = '';
-      try { token = this._hass.auth.data.access_token; } catch(e) { console.debug('[ha-data-exporter] caught:', e); }
-      if (!token) try { token = this._hass.auth._data.access_token; } catch(e) { console.debug('[ha-data-exporter] caught:', e); }
-      if (!token) try { token = this._hass.auth.accessToken; } catch(e) { console.debug('[ha-data-exporter] caught:', e); }
-      const headers = token ? { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
-      const resp = await fetch(url, { headers });
+      // Audit 2026-12-04: history uses the authenticated WebSocket connection,
+      // which renews its own access. No token is read from private auth fields.
+      if (typeof this._hass?.callWS !== 'function') throw new Error(this._t.loadHistoryError);
+      const end = new Date();
+      const start = new Date(end.getTime() - 24 * 60 * 60 * 1000);
+      const data = await this._hass.callWS({
+        type: 'history/history_during_period', start_time: start.toISOString(), end_time: end.toISOString(),
+        entity_ids: [entityId], minimal_response: true, no_attributes: true
+      });
       if (identityEpoch !== this._identityEpoch || !this._hass) return;
-      if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      const data = await resp.json();
-      if (identityEpoch !== this._identityEpoch || !this._hass) return;
-      const states = data && data[0] ? data[0] : [];
+      const states = Array.isArray(data?.[entityId]) ? data[entityId] : [];
+      // Compressed rows: s = state, lc/lu = last changed/updated in epoch seconds.
+      const time = value => typeof value === 'number' && Number.isFinite(value) ? new Date(value * 1000).toISOString() : (value || '');
       // Take last 5 unique state changes
       const changes = [];
       for (let i = states.length - 1; i >= 0 && changes.length < 5; i--) {
-        const s = states[i];
-        const st = s.s || s.state || '?';
-        const tm = s.lu || s.lc || s.last_updated || s.last_changed || '';
+        const s = states[i] || {};
+        const st = s.s ?? s.state ?? '?';
+        const tm = time(s.lc ?? s.lu ?? s.last_changed ?? s.last_updated);
         if (changes.length === 0 || changes[changes.length - 1].state !== st) {
           changes.push({ state: st, time: tm });
         }
@@ -4396,7 +4394,8 @@ canvas {
       this._renderHistory(container, changes, entityId);
     } catch (err) {
       if (identityEpoch !== this._identityEpoch || !this._hass) return;
-      container.innerHTML = '<span class="history-loading">' + this._t.loadHistoryError + ' ' + _esc(err.message) + '</span>';
+      const detail = typeof err?.message === 'string' && err.message !== this._t.loadHistoryError ? ' ' + _esc(err.message) : '';
+      container.innerHTML = '<span class="history-loading">' + this._t.loadHistoryError + detail + '</span>';
     }
   }
 

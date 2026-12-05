@@ -1,4 +1,4 @@
-/* HA Tools split — ha-data-exporter v4.4.1 (2026-12-04) — single-tool standalone repo */
+/* HA Tools split — ha-data-exporter v4.4.1 (2026-12-05) — single-tool standalone repo */
 (function() {
 'use strict';
 

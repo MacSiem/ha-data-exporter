@@ -1,4 +1,4 @@
-## 4.4.1 (2026-12-04)
+## 4.4.1 (2026-12-05)
 
 - **CSV safety:** a cell that starts with a formula character (`=`, `+`, `-`, `@`)
   after invisible or zero-width characters (for example U+200B or a byte-order

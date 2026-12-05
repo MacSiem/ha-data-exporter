@@ -117,8 +117,9 @@ available. Card previews do not run periodic snapshots.
 
 ![Data Exporter: choose entities, columns and reviewed scope](docs/screenshots/export-panel-4.3-native.png)
 
-*Version 4.3.0 in real Home Assistant, with synthetic QA sensors. The full panel
-keeps one Preview and save action after selection and column settings.*
+*Captured with version 4.3.0 in real Home Assistant, with synthetic QA sensors; the
+layout is the same in 4.4. The full panel keeps one Preview and save action after
+selection and column settings.*
 
 ![Data Exporter on a narrow screen](docs/screenshots/export-mobile-4.3-native.png)
 

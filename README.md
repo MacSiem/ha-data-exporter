@@ -1,6 +1,6 @@
 # 📤 Data Exporter
 
-![Preview](banner.png)
+![Data Exporter — export entities and history](banner.png)
 
 Browse, filter and export reviewed Home Assistant entity data to CSV / JSON /
 YAML, with optional browser-local snapshots for state comparisons. Zero configuration: add the card and it lists the entities supplied to your Home Assistant session.

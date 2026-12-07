@@ -2863,7 +2863,7 @@ class HADataExporter extends HTMLElement {
 
   _refreshLocaleControls() {
     _refreshLocalGuidance(this.shadowRoot, this._lang);
-    this.shadowRoot.querySelectorAll('[data-column-move]').forEach(button => { const text = this._lang === 'pl' ? (button.dataset.columnMove === '-1' ? 'W górę' : 'W dół') : (button.dataset.columnMove === '-1' ? 'Move up' : 'Move down'); button.textContent = text; button.setAttribute('aria-label', `${text}: ${button.dataset.columnKey}`); });
+    this.shadowRoot.querySelectorAll('[data-column-move]').forEach(button => { const text = this._lang === 'pl' ? (button.dataset.columnMove === '-1' ? 'W górę' : 'W dół') : (button.dataset.columnMove === '-1' ? 'Move up' : 'Move down'); button.title = text; button.setAttribute('aria-label', `${text}: ${button.dataset.columnKey}`); });
     // Update translated controls in place: export choices and focused inputs keep their DOM.
     const t = this._t;
     const attributes = this.shadowRoot.getElementById('includeAttrs');
@@ -3097,7 +3097,7 @@ class HADataExporter extends HTMLElement {
       value = this._entityCount(count);
     }
     return {icon:'mdi:database-export', name:this._cardTitle(), value,
-      secondary:domains ? domains.join(', ') : this._t.allDomains, state:states && count ? 'ok' : 'idle'};
+      secondary:domains ? domains.join(', ') : this._t.allDomains, state:'idle'};
   }
 
   // Updates text in place when only the numbers change, so the icon and focus stay.
@@ -4852,7 +4852,7 @@ canvas {
       .card {container-type:inline-size;container-name:data-card;}
       .card [hidden] {display:none!important;}
       .workspace-tabs {display:flex;gap:8px;margin:12px 0;align-items:stretch;} .workspace-tabs .btn {width:auto;flex:1;white-space:normal;} .workspace-tabs [aria-selected=true],#exportBar .btn-primary {background:#1d4ed8!important;color:#fff!important;font-weight:600;}
-      #chooseEntities,#columnsHeading {font-size:13px;line-height:1.5;margin:16px 0 8px;} #exportColumns {margin:0 0 12px;border:1px solid var(--divider-color,#ddd);border-radius:8px;padding:8px 10px;} #columnSummary {display:flex;align-items:center;gap:8px;font-size:12px;} #columnSummary::before {content:"▸";} #exportColumns[open]>#columnSummary::before {content:"▾";} #columnSummaryText {white-space:nowrap;} #columnSummaryChange {margin-left:auto;font-weight:600;text-decoration:underline;} #columnSummary,.snapshot-comparison summary {min-height:44px;cursor:pointer;} #exportBar {border:1px solid var(--bento-border,#ddd);border-radius:8px;background:var(--bento-bg-2,var(--bento-bg,#f8fafc));padding:12px;gap:8px;} #exportBar #selectionScope {flex:1 1 100px;font-size:12px;line-height:1.5;} #exportBar .btn-primary {width:auto;flex:0 0 auto;} #exportBar select {width:180px;max-width:100%;} #exportBar label>span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;} #exportColumns #columnControls{display:flex;flex-wrap:wrap;gap:8px;} #columnControls label{display:inline-flex;align-items:center;gap:6px;}
+      #chooseEntities,#columnsHeading {font-size:13px;line-height:1.5;margin:16px 0 8px;} #exportColumns {margin:0 0 12px;border:1px solid var(--divider-color,#ddd);border-radius:8px;padding:8px 10px;} #columnSummary {display:flex;align-items:center;gap:8px;font-size:12px;} #columnSummary::before {content:"▸";} #exportColumns[open]>#columnSummary::before {content:"▾";} #columnSummaryText {white-space:nowrap;} #columnSummaryChange {margin-left:auto;font-weight:600;text-decoration:underline;} #columnSummary,.snapshot-comparison summary {min-height:44px;cursor:pointer;} #exportBar {border:1px solid var(--bento-border,#ddd);border-radius:8px;background:var(--bento-bg-2,var(--bento-bg,#f8fafc));padding:12px;gap:8px;} #exportBar #selectionScope {flex:1 1 100px;font-size:12px;line-height:1.5;} #exportBar .btn-primary {width:auto;flex:0 0 auto;} #exportBar select {width:180px;max-width:100%;} #exportBar label>span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;} #exportColumns #columnControls{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-items:center;} #columnControls .column-move{min-width:44px;width:44px;padding:0;font-size:18px;line-height:1;} #columnControls label{grid-column:1;display:flex;align-items:center;gap:6px;min-height:44px;min-width:0;overflow-wrap:anywhere;}
       .toolbar {flex-wrap:wrap;} .card button,.card select,.card input[type=text],.feature-controls label,.feature-controls summary {min-height:44px;} .card button,.intro-banner .intro-dismiss {min-width:44px;min-height:44px;} .intro-banner{padding-right:72px;} .feature-controls summary {display:flex;align-items:center;}
       .feature-controls {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;}
       .feature-controls label {display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0;max-width:100%;}
@@ -5093,7 +5093,7 @@ canvas {
       check.addEventListener('change',()=>{const current=this._exportColumns ?? this._defaultColumns();this._exportColumns=check.checked?[...current,key]:current.filter(k=>k!==key);if(check.checked&&DATA_OPT_IN_COLUMNS.includes(key)&&this._registryStatus==='idle')this._ensureRegistryMetadata();this._refreshColumnControls();Array.from(container.querySelectorAll('input')).find(node => node.getAttribute('aria-label') === key)?.focus();});
       label.append(check,document.createTextNode(key));container.append(label);
       if(selected.includes(key)) for(const [offset,text] of [[-1,L?'W górę':'Move up'],[1,L?'W dół':'Move down']]) {
-        const button=document.createElement('button');button.type='button';button.className='btn btn-secondary btn-sm';button.textContent=text;button.dataset.columnMove=String(offset);button.dataset.columnKey=key;button.setAttribute('aria-label',`${text}: ${key}`);button.disabled=selected.indexOf(key)+offset<0||selected.indexOf(key)+offset>=selected.length;
+        const button=document.createElement('button');button.type='button';button.className='btn btn-secondary btn-sm column-move';button.textContent=offset<0?'↑':'↓';button.title=text;button.dataset.columnMove=String(offset);button.dataset.columnKey=key;button.setAttribute('aria-label',`${text}: ${key}`);button.disabled=selected.indexOf(key)+offset<0||selected.indexOf(key)+offset>=selected.length;
         button.addEventListener('click',()=>{const list=[...selected],i=list.indexOf(key);[list[i],list[i+offset]]=[list[i+offset],list[i]];this._exportColumns=list;this._refreshColumnControls();Array.from(container.querySelectorAll('button')).find(node=>node.getAttribute('aria-label')===`${text}: ${key}`)?.focus();});container.append(button);
       }
     }

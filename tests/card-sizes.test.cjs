@@ -78,6 +78,7 @@ test('Polish summary uses the localized name and plural forms',()=>{
   const e=env();try{
     const card=e.make({variant:'button'},{h:e.hass({language:'pl',locale:{language:'pl'}})});
     assert.match(text(card),/Eksporter danych/);assert.match(text(card),/3 encje/);assert.match(text(card),/Wszystkie domeny/);
+    assert.equal(card.shadowRoot.querySelector('.hat-l').dataset.state,'idle','the count is not a health state');
   }finally{e.close();}
 });
 

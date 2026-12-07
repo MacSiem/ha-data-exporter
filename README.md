@@ -103,6 +103,42 @@ YAML dashboards offer copy-only card configuration; automatic dashboards and
 unsupported layouts remain unchanged. The standard Home Assistant editor stays
 available. Card previews do not run periodic snapshots.
 
+### Card sizes
+
+![Data Exporter as buttons, tiles and a compact card on a phone (dark theme)](docs/screenshots/card-sizes-4.5-dark-390.png)
+
+![Data Exporter sizes on a wide screen (light theme)](docs/screenshots/card-sizes-4.5-light-1280.png)
+
+*Captured with version 4.5.0 in a separate test Home Assistant with synthetic
+helpers. Buttons and tiles take one row; on a phone they show the name and the
+number of entities. [Capture details](docs/screenshots/card-sizes-4.5-provenance.json).*
+
+Like the other HA Tools cards, Data Exporter can sit on a dashboard as a small
+card. Set **Card size** in the visual editor, or `variant` in YAML:
+
+- `button` and `tile`: one row with the icon, the name and the number of entities
+  the card exports; on wider cards also the domains.
+- `compact`: the name and number on one line, the domains below.
+- No `variant` (or `full`): the full Data Exporter, exactly as before.
+
+Tap a small card to open the full Data Exporter in a window (a full-screen sheet
+on phones) with the same settings: domains, format, page size and snapshot
+storage. Press Esc or Back to close it. Household members see the same card;
+it lists the entities supplied to their Home Assistant session.
+
+```yaml
+type: custom:ha-data-exporter
+variant: button             # button | tile | compact | full
+name: Export                # optional label on the small card and the window title
+domains: [sensor, light]
+appearance: pill            # card | flat | pill
+tap_target: full            # full | more-info (with tap_entity) | navigate (with navigation_path)
+hold_action: none           # button only: none | full | more-info | navigate
+```
+
+Small cards do not take automatic snapshots; open the full card (or keep a full
+card on another view) for that.
+
 ### What is automatic vs. manual
 
 | Automatic | Manual (optional) |
@@ -118,7 +154,7 @@ available. Card previews do not run periodic snapshots.
 ![Data Exporter: choose entities, columns and reviewed scope](docs/screenshots/export-panel-4.3-native.png)
 
 *Captured with version 4.3.0 in real Home Assistant, with synthetic QA sensors; the
-layout is the same in 4.4. The full panel keeps one Preview and save action after
+layout is the same in 4.5. The full panel keeps one Preview and save action after
 selection and column settings.*
 
 ![Data Exporter on a narrow screen](docs/screenshots/export-mobile-4.3-native.png)
@@ -164,13 +200,15 @@ That's it — no options are required. Optional config:
 
 ```yaml
 type: custom:ha-data-exporter
-title: Data Exporter
+title: Data Exporter       # default: the tool name in your language
+variant: full              # button | tile | compact | full (see Card sizes)
 default_format: csv        # csv | json | yaml
 default_tab: export        # export | records; must be included in tabs
 page_size: 15              # rows per page, 1–1000 (default 15)
 tabs: [export, records]    # at least one; controls presentation, not permissions
 show_help: true
 show_support: true         # optional link, administrators only
+show_select_all: true      # Select all within filters above the table
 domains:                    # restrict the browser to specific domains
   - sensor
   - light
@@ -193,10 +231,12 @@ panel_custom:
 
 After restart, **Data Exporter** appears in the HA sidebar.
 
-The visual editor supports title, domains, default format, page size, attribute
-visibility, `storage_key`, initial/available tabs, help and support visibility.
-Other YAML options remain preserved. Page size must
-be an integer from 1 to 1000; domains are a comma-separated list in the editor.
+The visual editor supports the card size and its look, title, domains, default
+format, page size, attribute visibility, **Select all within filters**,
+`storage_key`, initial/available tabs, help and support visibility. Other YAML
+options remain preserved. Page size must be an integer from 1 to 1000. Domains
+are a list of the domains in your Home Assistant: tick the ones to export, or
+none for all.
 
 The **Settings** button opens the suite settings when embedded in HA Tools Panel.
 In a standalone card it shows configuration guidance; administrators edit the card

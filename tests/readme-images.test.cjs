@@ -34,8 +34,12 @@ test('screenshot provenance hashes match the published README images',()=>{
  const v53=JSON.parse(fs.readFileSync('docs/screenshots/native-v53-provenance.json','utf8'));
  for(const image of v53.images)assert.equal(sha(image.image),image.sha256,image.image);
  const synthetic=JSON.parse(fs.readFileSync('docs/screenshots/provenance.json','utf8'));
+ // 4.5.0 card sizes: synthetic captures from a separate test Home Assistant.
+ const sizes=JSON.parse(fs.readFileSync('docs/screenshots/card-sizes-4.5-provenance.json','utf8'));
+ assert.equal(sizes.synthetic,true);
+ for(const image of sizes.images)assert.equal(sha(image.image),image.sha256,image.image);
  const comparison='docs/screenshots/snapshot-comparison.png';
  assert.equal(sha(comparison),synthetic.files[comparison]);
  for(const image of localImages())if(image.startsWith('docs/screenshots/'))assert.ok(
-  v53.images.some(entry=>entry.image===image)||Object.hasOwn(synthetic.files,image)||path.basename(image).startsWith('newer-data'),`${image} has provenance`);
+  v53.images.some(entry=>entry.image===image)||Object.hasOwn(synthetic.files,image)||sizes.images.some(entry=>entry.image===image)||path.basename(image).startsWith('newer-data'),`${image} has provenance`);
 });

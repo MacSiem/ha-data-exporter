@@ -1,0 +1,22 @@
+{
+  "synthetic": true,
+  "version": "4.5.0",
+  "frontend_sha256": "eb415b9372368659347dbc25fec52581815fd201844272fabf58907723415db9",
+  "environment": "Separate test Home Assistant 2026.12.0 in a local container (not a household instance), synthetic input_number/input_boolean/input_text helpers created for the capture, default theme, sections view",
+  "capture": "Chrome via Playwright, viewport 390x844 at 2x (dark) and 1280x900 at 1x (light), administrator account; pixel-only crop with sips and palette quantization with pngquant 3.0.3 (--quality=70-95 --speed 1 --strip); no UI restyling",
+  "images": [
+    {
+      "image": "docs/screenshots/card-sizes-4.5-dark-390.png",
+      "source_capture_sha256": "ae9eac61871d7bbeb68ec10aa8e82284e1583efb904b37ba9bd1430cac2eb14b",
+      "crop": "780x600 at y=150",
+      "sha256": "474ad7034f7260f36a9c9f27c821c0a5ec0956263d80165716d7e0502d849037"
+    },
+    {
+      "image": "docs/screenshots/card-sizes-4.5-light-1280.png",
+      "source_capture_sha256": "81bcfa9158eb0e8bca21656b76e753feb957cdd0785d0ed47eb140228bf3f0de",
+      "crop": "990x175 at x=270 y=70",
+      "sha256": "7cfb0e2d6bff5597187d926948dc1e3b2e966e800f1126b0005e5f8fb04d87cd"
+    }
+  ],
+  "scope": "README documentation screenshots of the small card sizes"
+}

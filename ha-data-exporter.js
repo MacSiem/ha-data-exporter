@@ -1,4 +1,4 @@
-/* HA Tools split — ha-data-exporter v4.4.1 (2026-12-05) — single-tool standalone repo */
+/* HA Tools split — ha-data-exporter v4.5.0 (2026-12-07) — single-tool standalone repo */
 (function() {
 'use strict';
 
@@ -3097,7 +3097,9 @@ class HADataExporter extends HTMLElement {
       value = this._entityCount(count);
     }
     return {icon:'mdi:database-export', name:this._cardTitle(), value,
-      secondary:domains ? domains.join(', ') : this._t.allDomains, state:'idle'};
+      secondary:domains ? domains.join(', ') : this._t.allDomains,
+      // Theme state colours: ok = ready to export, idle = nothing to export yet (no connection or no entities).
+      state:states && count ? 'ok' : 'idle'};
   }
 
   // Updates text in place when only the numbers change, so the icon and focus stay.
@@ -5332,7 +5334,7 @@ canvas {
 if (!customElements.get('ha-data-exporter')) { customElements.define('ha-data-exporter', HADataExporter); }
 
 console.info(
-  '%c  HA-DATA-EXPORTER  %c v4.4.1 ',
+  '%c  HA-DATA-EXPORTER  %c v4.5.0 ',
   'background: #1976d2; color: #fff; font-weight: bold; padding: 2px 6px; border-radius: 4px 0 0 4px;',
   'background: #e3f2fd; color: #1976d2; font-weight: bold; padding: 2px 6px; border-radius: 0 4px 4px 0;'
 );

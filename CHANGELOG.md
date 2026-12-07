@@ -1,3 +1,22 @@
+## 4.5.0 (2026-12-07)
+
+- **Card sizes:** `variant: button`, `tile` or `compact` shows a small card with
+  the number of entities the card exports and their domains, like the other HA
+  Tools cards. Tap it to open the full Data Exporter in a window (a full-screen
+  sheet on phones) with the same settings. `appearance`, `icon`, `name`,
+  `tap_target`, `hold_action` and `double_tap_action` work as in the other
+  tools. Without `variant` the card looks and works exactly as before.
+- **Visual editor:** choose the card size and its look, pick export domains from
+  a list of the domains in your Home Assistant instead of typing them, and turn
+  **Select all within filters** on or off. A new card shows the tool name in your
+  language ("Eksporter danych" in Polish) instead of a fixed English title.
+- **Phones:** in **Columns and format**, each column now has its own row with
+  ↑ and ↓ buttons, so a narrow card no longer mixes one column's buttons with the
+  next column.
+- Faster updates: date and number formatting is reused while your language,
+  time zone and profile settings stay the same. Nothing displayed changes.
+- The card picker entry links to the documentation.
+
 ## 4.4.1 (2026-12-05)
 
 - **CSV safety:** a cell that starts with a formula character (`=`, `+`, `-`, `@`)

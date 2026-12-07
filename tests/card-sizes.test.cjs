@@ -69,6 +69,7 @@ test('a small card renders before Home Assistant connects and after being moved'
   const e=env();try{
     const card=e.w.document.createElement('ha-data-exporter');card.setConfig({variant:'tile'});e.w.document.body.append(card);
     assert.match(text(card),/Data Exporter/);assert.match(text(card),/—/);
+    assert.equal(card.shadowRoot.querySelector('.hat-l').dataset.state,'idle','not connected yet: idle');
     card.hass=e.hass();card.remove();e.w.document.body.append(card);
     assert.match(text(card),/3 entities/);assert.match(text(card),/All domains/);
   }finally{e.close();}
@@ -78,7 +79,7 @@ test('Polish summary uses the localized name and plural forms',()=>{
   const e=env();try{
     const card=e.make({variant:'button'},{h:e.hass({language:'pl',locale:{language:'pl'}})});
     assert.match(text(card),/Eksporter danych/);assert.match(text(card),/3 encje/);assert.match(text(card),/Wszystkie domeny/);
-    assert.equal(card.shadowRoot.querySelector('.hat-l').dataset.state,'idle','the count is not a health state');
+    assert.equal(card.shadowRoot.querySelector('.hat-l').dataset.state,'ok','entities to export: ready');
   }finally{e.close();}
 });
 

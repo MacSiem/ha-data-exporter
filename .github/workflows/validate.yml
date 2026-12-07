@@ -35,6 +35,8 @@ jobs:
             fi
           done
           echo "a11y check done"
+      - name: Vendored shared modules match their reviewed sources
+        run: python3 scripts/sync_export_factories.py --check
       - name: Runtime smoke (jsdom render)
         run: |
           npm init -y >/dev/null 2>&1

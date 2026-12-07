@@ -174,7 +174,7 @@ function createExportDialog(options) {
 [data-ha-tools-export] .ht-export-private { flex-direction:row;align-items:center;min-height:44px;margin-top:12px; }
 [data-ha-tools-export] input:not([type=checkbox]),[data-ha-tools-export] select,[data-ha-tools-export] button { font:inherit;min-width:44px;min-height:44px;max-width:100%; }
 [data-ha-tools-export] input:not([type=checkbox]),[data-ha-tools-export] select { width:100%;color:inherit;background:var(--ht-export-field-bg,#f8fafc);border:1px solid var(--divider-color,#cbd5e1);border-radius:8px;padding:8px 12px; }
-[data-ha-tools-export] input[type=checkbox] { width:24px;height:24px;flex:none;margin:10px; }
+[data-ha-tools-export] input[type=checkbox] { accent-color:var(--ht-export-accent,#0369a1);width:24px;height:24px;flex:none;margin:10px; }
 [data-ha-tools-export] [data-export-scope] { padding:12px 14px;border-radius:10px;margin-top:14px; }
 [data-ha-tools-export] [data-export-scope] h3 { margin:0 0 6px; }
 [data-ha-tools-export] [data-export-scope=included] { background:var(--ht-export-included-bg,#ecfdf3);color:var(--ht-export-included-text,#166534); }
@@ -509,7 +509,7 @@ function createUiV3({ language = 'en' } = {}) {
     no_data: ['No data', 'Brak danych', '∅'],
   };
   const status = (value) => {
-    const code = typeof value === 'string' && Object.hasOwn(states, value) ? value : 'not_checked';
+    const code = typeof value === 'string' && Object.prototype.hasOwnProperty.call(states, value) ? value : 'not_checked';
     const row = states[code];
     return { code, label: row[pl ? 1 : 0], icon: row[2], countsAsSuccess: code === 'success' };
   };
@@ -517,6 +517,8 @@ function createUiV3({ language = 'en' } = {}) {
     const result = status(value);
     return `<span class="ht-result-state ht-result-state--${result.code}" data-result-state="${result.code}"><span aria-hidden="true">${result.icon}</span> ${result.label}</span>`;
   };
+  // Callers supply honest source/range/coverage labels; this renderer invents no metrics.
+  const sourceSummary = (parts, escape) => `<p data-source-summary>${parts.map(value => escape(value)).join(' · ')}</p>`;
   const parseColor = value => {
     const text = typeof value === 'string' ? value.trim() : '';
     const hex = /^#([a-f0-9]{3}|[a-f0-9]{6})$/i.exec(text);
@@ -636,7 +638,7 @@ function createUiV3({ language = 'en' } = {}) {
 .ht-result-state--not_checked,.ht-result-state--no_data { color:var(--hat-text-2, var(--_hat-text-2)); }
 .ht-result-state--no_data { border-style:dashed; }
 `;
-  return { status, statusHtml, css, primaryColors, applyTheme };
+  return { status, statusHtml, sourceSummary, css, primaryColors, applyTheme };
 }
 // END VENDORED ha-tools-ui.js
 

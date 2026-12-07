@@ -10,7 +10,7 @@ function createUiV3({ language = 'en' } = {}) {
     no_data: ['No data', 'Brak danych', '∅'],
   };
   const status = (value) => {
-    const code = typeof value === 'string' && Object.hasOwn(states, value) ? value : 'not_checked';
+    const code = typeof value === 'string' && Object.prototype.hasOwnProperty.call(states, value) ? value : 'not_checked';
     const row = states[code];
     return { code, label: row[pl ? 1 : 0], icon: row[2], countsAsSuccess: code === 'success' };
   };
@@ -18,6 +18,8 @@ function createUiV3({ language = 'en' } = {}) {
     const result = status(value);
     return `<span class="ht-result-state ht-result-state--${result.code}" data-result-state="${result.code}"><span aria-hidden="true">${result.icon}</span> ${result.label}</span>`;
   };
+  // Callers supply honest source/range/coverage labels; this renderer invents no metrics.
+  const sourceSummary = (parts, escape) => `<p data-source-summary>${parts.map(value => escape(value)).join(' · ')}</p>`;
   const parseColor = value => {
     const text = typeof value === 'string' ? value.trim() : '';
     const hex = /^#([a-f0-9]{3}|[a-f0-9]{6})$/i.exec(text);
@@ -137,7 +139,7 @@ function createUiV3({ language = 'en' } = {}) {
 .ht-result-state--not_checked,.ht-result-state--no_data { color:var(--hat-text-2, var(--_hat-text-2)); }
 .ht-result-state--no_data { border-style:dashed; }
 `;
-  return { status, statusHtml, css, primaryColors, applyTheme };
+  return { status, statusHtml, sourceSummary, css, primaryColors, applyTheme };
 }
 // Node tests use the canonical factory; this line is excluded from runtime copies.
 if (typeof module !== 'undefined' && module.exports) module.exports = { createUiV3 };

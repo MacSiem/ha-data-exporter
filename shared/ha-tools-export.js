@@ -80,7 +80,7 @@ export function createExportDialog(options) {
 [data-ha-tools-export] .ht-export-private { flex-direction:row;align-items:center;min-height:44px;margin-top:12px; }
 [data-ha-tools-export] input:not([type=checkbox]),[data-ha-tools-export] select,[data-ha-tools-export] button { font:inherit;min-width:44px;min-height:44px;max-width:100%; }
 [data-ha-tools-export] input:not([type=checkbox]),[data-ha-tools-export] select { width:100%;color:inherit;background:var(--ht-export-field-bg,#f8fafc);border:1px solid var(--divider-color,#cbd5e1);border-radius:8px;padding:8px 12px; }
-[data-ha-tools-export] input[type=checkbox] { width:24px;height:24px;flex:none;margin:10px; }
+[data-ha-tools-export] input[type=checkbox] { accent-color:var(--ht-export-accent,#0369a1);width:24px;height:24px;flex:none;margin:10px; }
 [data-ha-tools-export] [data-export-scope] { padding:12px 14px;border-radius:10px;margin-top:14px; }
 [data-ha-tools-export] [data-export-scope] h3 { margin:0 0 6px; }
 [data-ha-tools-export] [data-export-scope=included] { background:var(--ht-export-included-bg,#ecfdf3);color:var(--ht-export-included-text,#166534); }
@@ -167,7 +167,12 @@ export function createExportDialog(options) {
   function dataChanged() {
     if (!alive || (!ready && !pending)) return;
     dataStale = true;
-    if (ready) nodes.message.textContent = ` ${L.stale}`;
+    // Keep a Copy / Show as text result visible: on a busy home, state updates
+    // arrive every few milliseconds and would otherwise replace it at once.
+    if (ready) {
+      const kept = [L.copied, L.copyFailed, L.textShown].find(notice => nodes.message.textContent.trim().startsWith(notice));
+      nodes.message.textContent = kept ? ` ${kept} ${L.stale}` : ` ${L.stale}`;
+    }
   }
   function validContext(original) {
     const current = readContext();

@@ -12,9 +12,9 @@
       "local_extension": "v5.3 authoritative typography correction: uppercase metadata minimum 12px."
     },
     "ha-tools-format.js": {
-      "sha256": "49e17bcc9e156199a184d0137950a6f170c470c996e443228ffa7b2d82ae2b5a",
+      "sha256": "f361ad09c406076a3592ae0e08eb4b81a620ded37461fdff48939bff77b5c97e",
       "supplied_from": "ha-trace-viewer/shared/ha-tools-format.js@877bb50b68097570c92d369d2ef016e5e821303c",
-      "local_extension": "Optional pointLabel(value, precise) adds seconds for adjacent snapshots; profile and time zone policy unchanged."
+      "local_extension": "Optional pointLabel(value, precise) adds seconds for adjacent snapshots; profile and time zone policy unchanged. 4.5.0: forHass memo (LRU 16, key = HA locale, HA language, server time zone, navigator.language, device Intl locale and time zone) as in ha-tools-shared; formatting itself stays v4 until D4."
     },
     "ha-tools-dashboard-placement.js": {
       "sha256": "50f0ad962facc429d68bb5f76f80e1b7b5cbc5fc930c21a9857953736f629e83",

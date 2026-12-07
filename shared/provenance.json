@@ -25,6 +25,11 @@
       "sha256": "9389dfb5b3aa6019769e29fbec30ef42750b296eb1f753b37a86c967e0d2429d",
       "supplied_from": "ha-smart-reports/shared/ha-tools-tariff-guard.js@ae7b379066f3d9e93f10f40fde8d1adbdc080c57",
       "local_extension": "Data-only allowlist/native tag; guard unchanged except trailing Node export comment."
+    },
+    "ha-tools-card-layout.js": {
+      "sha256": "23dc9e1be8262e1f655f74cdb2d1e1de19738d269f8810832cf1f5a31af2a9a5",
+      "supplied_from": "ha-tools-shared/shared/ha-tools-card-layout.js@d057bff (1.0.3)",
+      "local_extension": "None: exact canonical module (button, tile and compact sizes, full-card dialog, ha-form editor schema)."
     }
   },
   "runtime_normalization": {
@@ -32,6 +37,7 @@
     "ha-tools-ui.js": "Exact factory; omit only trailing Node test export comment/statement.",
     "ha-tools-format.js": "Exact local factory; omit only trailing Node test export comment/statement.",
     "ha-tools-dashboard-placement.js": "Exact local factory; omit only trailing Node test export comment/statement.",
-    "ha-tools-tariff-guard.js": "Exact local factory; omit only trailing Node test export comment/statement."
+    "ha-tools-tariff-guard.js": "Exact local factory; omit only trailing Node test export comment/statement.",
+    "ha-tools-card-layout.js": "Exact canonical factory; omit only trailing Node test export comment/statement."
   }
 }

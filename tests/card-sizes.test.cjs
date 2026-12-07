@@ -165,3 +165,20 @@ test('stub has no fixed title: a new card shows the tool name in the user langua
     assert.equal(entry.documentationURL,'https://github.com/MacSiem/ha-data-exporter');
   }finally{e.close();}
 });
+
+test('legacy compact: true without variant keeps the full card and grid; only variant: compact gives the compact size',()=>{
+  const e=env();try{
+    const legacy=e.make({compact:true});
+    assert.equal(legacy.shadowRoot.querySelector('.hat-l'),null);
+    assert.ok(legacy.shadowRoot.querySelector('#exportBtn'),'full exporter as before 4.5.0');
+    assert.deepEqual({...legacy.getGridOptions()},{columns:12,min_rows:3,min_columns:6});
+    assert.equal(legacy.getCardSize(),6);
+    const compact=e.make({variant:'compact'});
+    assert.equal(compact.shadowRoot.querySelector('.hat-l').dataset.variant,'compact');
+    assert.equal(compact.getGridOptions().columns,12);assert.equal(compact.getGridOptions().rows,'auto');
+    const both=e.make({variant:'compact',compact:true});
+    assert.equal(both.shadowRoot.querySelector('.hat-l').dataset.variant,'compact','an explicit size wins');
+    const tile=e.make({variant:'tile',compact:true});
+    assert.equal(tile.shadowRoot.querySelector('.hat-l').dataset.variant,'tile');
+  }finally{e.close();}
+});

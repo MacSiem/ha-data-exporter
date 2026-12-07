@@ -66,3 +66,14 @@ test('card size on ha-form: choosing tile writes variant, full removes it, inval
     const labels=form.computeLabel({name:'variant'});assert.equal(labels,'Card size');
   }finally{e.close();}
 });
+
+test('legacy compact: true shows Full in the size field; clearing a chosen size returns to the full card',()=>{
+  const e=env({type:'custom:ha-data-exporter',compact:true});try{
+    const form=e.root.querySelector('ha-form[data-de-layout-form]');
+    assert.equal(form.data.variant,'full');
+    form.dispatchEvent(new e.dom.window.CustomEvent('value-changed',{detail:{value:{...form.data,variant:'tile'}}}));
+    assert.equal(e.last().variant,'tile');
+    form.dispatchEvent(new e.dom.window.CustomEvent('value-changed',{detail:{value:{...form.data,variant:undefined}}}));
+    assert.equal('variant' in e.last(),false);assert.equal(e.last().compact,true,'legacy key kept: full card as before');
+  }finally{e.close();}
+});

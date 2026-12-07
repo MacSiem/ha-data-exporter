@@ -2569,6 +2569,9 @@ const DE_CARD_LAYOUT = createCardLayoutV1();
 const DE_LAYOUT_SPEC = {
   lenientKeys:['title','show_help','show_support'],
   fullGrid:{columns:12, min_rows:3, min_columns:6}, fullCardSize:6, compactCardSize:3,
+  // Before 4.5.0 the card ignored `compact: true`: such cards keep the full card
+  // and its grid after the update. The compact size comes only from `variant: compact`.
+  legacyCompact:{grid:{columns:12, min_rows:3, min_columns:6}, cardSize:6},
 };
 const DE_SMALL_VARIANTS = ['button','tile','compact'];
 

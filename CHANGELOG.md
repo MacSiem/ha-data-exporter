@@ -1,3 +1,7 @@
+## 4.5.1 (2026-12-08)
+
+- Keep the entity search placeholder visible on narrow screens by letting the filter wrap.
+
 ## 4.5.0 (2026-12-07)
 
 - **Card sizes:** `variant: button`, `tile` or `compact` shows a small card with

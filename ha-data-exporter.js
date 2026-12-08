@@ -1,4 +1,4 @@
-/* HA Tools split — ha-data-exporter v4.5.0 (2026-12-07) — single-tool standalone repo */
+/* HA Tools split — ha-data-exporter v4.5.1 (2026-12-08) — single-tool standalone repo */
 (function() {
 'use strict';
 
@@ -4858,7 +4858,7 @@ canvas {
       .card [hidden] {display:none!important;}
       .workspace-tabs {display:flex;gap:8px;margin:12px 0;align-items:stretch;} .workspace-tabs .btn {width:auto;flex:1;white-space:normal;} .workspace-tabs [aria-selected=true],#exportBar .btn-primary {background:#1d4ed8!important;color:#fff!important;font-weight:600;}
       #chooseEntities,#columnsHeading {font-size:13px;line-height:1.5;margin:16px 0 8px;} #exportColumns {margin:0 0 12px;border:1px solid var(--divider-color,#ddd);border-radius:8px;padding:8px 10px;} #columnSummary {display:flex;align-items:center;gap:8px;font-size:12px;} #columnSummary::before {content:"▸";} #exportColumns[open]>#columnSummary::before {content:"▾";} #columnSummaryText {white-space:nowrap;} #columnSummaryChange {margin-left:auto;font-weight:600;text-decoration:underline;} #columnSummary,.snapshot-comparison summary {min-height:44px;cursor:pointer;} #exportBar {border:1px solid var(--bento-border,#ddd);border-radius:8px;background:var(--bento-bg-2,var(--bento-bg,#f8fafc));padding:12px;gap:8px;} #exportBar #selectionScope {flex:1 1 100px;font-size:12px;line-height:1.5;} #exportBar .btn-primary {width:auto;flex:0 0 auto;} #exportBar select {width:180px;max-width:100%;} #exportBar label>span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;} #exportColumns #columnControls{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 8px;align-items:center;} #columnControls .column-move{min-width:44px;width:44px;padding:0;font-size:18px;line-height:1;} #columnControls label{grid-column:1;display:flex;align-items:center;gap:6px;min-height:44px;min-width:0;overflow-wrap:anywhere;}
-      .toolbar {flex-wrap:wrap;} .card button,.card select,.card input[type=text],.feature-controls label,.feature-controls summary {min-height:44px;} .card button,.intro-banner .intro-dismiss {min-width:44px;min-height:44px;} .intro-banner{padding-right:72px;} .feature-controls summary {display:flex;align-items:center;}
+      .toolbar {flex-wrap:wrap;} #searchFilter {flex:1 1 140px;min-width:140px;max-width:100%;box-sizing:border-box;} .card button,.card select,.card input[type=text],.feature-controls label,.feature-controls summary {min-height:44px;} .card button,.intro-banner .intro-dismiss {min-width:44px;min-height:44px;} .intro-banner{padding-right:72px;} .feature-controls summary {display:flex;align-items:center;}
       .feature-controls {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0;}
       .feature-controls label {display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0;max-width:100%;}
       .feature-controls select {min-width:0;}
@@ -5337,7 +5337,7 @@ canvas {
 if (!customElements.get('ha-data-exporter')) { customElements.define('ha-data-exporter', HADataExporter); }
 
 console.info(
-  '%c  HA-DATA-EXPORTER  %c v4.5.0 ',
+  '%c  HA-DATA-EXPORTER  %c v4.5.1 ',
   'background: #1976d2; color: #fff; font-weight: bold; padding: 2px 6px; border-radius: 4px 0 0 4px;',
   'background: #e3f2fd; color: #1976d2; font-weight: bold; padding: 2px 6px; border-radius: 0 4px 4px 0;'
 );
